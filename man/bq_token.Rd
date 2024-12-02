@@ -2,26 +2,21 @@
 % Please edit documentation in R/bq-auth.R
 \name{bq_token}
 \alias{bq_token}
-\title{Produce configured token}
+\title{Get the current access token}
 \usage{
 bq_token()
 }
 \value{
-A \code{request} object (an S3 class provided by \link[httr:httr]{httr}).
+A bearer token string, or \code{NULL} when using a BigQuery emulator.
 }
 \description{
-For internal use or for those programming around the BigQuery API.
-Returns a token pre-processed with \code{\link[httr:config]{httr::config()}}. Most users
-do not need to handle tokens "by hand" or, even if they need some
-control, \code{\link[=bq_auth]{bq_auth()}} is what they need. If there is no current
-token, \code{\link[=bq_auth]{bq_auth()}} is called to either load from cache or
-initiate OAuth2.0 flow.
-If auth has been deactivated via \code{\link[=bq_deauth]{bq_deauth()}}, \code{bq_token()}
-returns \code{NULL}.
+For use with \code{\link[httr2:req_auth_bearer_token]{httr2::req_auth_bearer_token()}}. Calls \code{\link[=bq_auth]{bq_auth()}} if needed
+and refreshes expired credentials when possible. Don't print or share
+the token: it grants access to your BigQuery projects.
 }
 \examples{
 \dontrun{
-bq_token()
+token <- bq_token()
 }
 }
 \seealso{

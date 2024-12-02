@@ -11,7 +11,7 @@ test_that("can create and delete tables", {
   )
   expect_true(bq_table_exists(bq_mtcars))
 
-  bq_table_delete(bq_mtcars)
+  expect_equal(bq_table_delete(bq_mtcars), bq_mtcars)
   expect_false(bq_table_exists(bq_mtcars))
 })
 

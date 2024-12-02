@@ -21,22 +21,22 @@ print.gs_object <- function(x, ...) {
   invisible(x)
 }
 
-gs_object_delete <- function(x, token = bq_token()) {
+gs_object_request <- function(x, token) {
   url <- sprintf(
     "https://storage.googleapis.com/storage/v1/b/%s/o/%s",
     x$bucket,
     x$object
   )
-  req <- httr::DELETE(url, token, httr::user_agent(bq_ua()))
-  process_request(req)
+  bq_http_request(url, token)
+}
+
+gs_object_delete <- function(x, token = bq_token()) {
+  gs_object_request(x, token) |>
+    httr2::req_method("DELETE") |>
+    bq_perform()
+  invisible(NULL)
 }
 
 gs_object_exists <- function(x, token = bq_token()) {
-  url <- sprintf(
-    "https://storage.googleapis.com/storage/v1/b/%s/o/%s",
-    x$bucket,
-    x$object
-  )
-  req <- httr::GET(url, token, httr::user_agent(bq_ua()))
-  req$status_code != 404
+  gs_object_request(x, token) |> bq_req_exists()
 }

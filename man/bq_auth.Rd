@@ -61,10 +61,7 @@ probably defaults to the value returned by
 type by setting \code{options(gargle_oauth_client_type = "web")} or
 \code{options(gargle_oauth_client_type = "installed")}.}
 
-\item{token}{A token with class \link[httr:Token-class]{Token2.0} or an object of
-httr's class \code{request}, i.e. a token that has been prepared with
-\code{\link[httr:config]{httr::config()}} and has a \link[httr:Token-class]{Token2.0} in the
-\code{auth_token} component.}
+\item{token}{An existing OAuth token, as returned by \code{\link[gargle:token_fetch]{gargle::token_fetch()}}.}
 }
 \description{
 Authorize bigrquery to view and manage your BigQuery projects. This function is a

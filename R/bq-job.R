@@ -94,7 +94,6 @@ bq_job_wait <- function(
       cli::cli_progress_update()
     }
     # https://docs.cloud.google.com/bigquery/docs/error-messages
-    # Switch to req_retry() when we move to httr2
     status <- tryCatch(
       bq_job_status(x),
       bigrquery_http_503 = function(err) NULL

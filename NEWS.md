@@ -11,6 +11,7 @@
 * `bq_table_upload()` (and hence `copy_to()` and `dbWriteTable()`) now uses bigrquerystorage if version 1.3.0 or later is installed. This uses the BigQuery Storage Write API for much faster, higher-fidelity uploads. You can explicitly select this API with `api = "arrow"`, or use `api = "json"` to retain the previous behavior (@meztez, #695).
 * `bq_table_upload()` and `dbWriteTable()` now create new tables using the column types and order of the data frame, rather than relying on BigQuery's schema autodetection, which turned whole-number doubles into integers and could reorder columns (#624).
 * `bq_test_init()` gains an `api` argument to select the upload API.
+* `bq_token()` now returns a bearer token string instead of an httr request object. bigrquery now uses httr2 for HTTP requests (@atheriel, #626).
 * `collect()` now gives a more informative error when a table name like `tbl(con, "project.dataset.table")` is treated as a single identifier, suggesting `I()` instead (#656).
 * `dbGetQuery()` and `dbFetch()` now return results from multi-statement scripts (e.g. queries that use `DECLARE`), rather than zero rows (#635).
 * `dbReadTable()` now returns all rows when reading a view, rather than 0 rows (#633).
