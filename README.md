@@ -50,7 +50,11 @@ The newest development release can be installed from GitHub:
 pak::pak("r-dbi/bigrquery")
 ```
 
-We also recommend installing [bigrquerystorage](https://github.com/meztez/bigrquerystorage), which bigrquery will use automatically when available. It uses the BigQuery Storage API, which gives higher fidelity data transfer and is 20-40x faster for downloading and 10-20x faster for uploading:
+We strongly recommend also installing
+[bigrquerystorage](https://github.com/meztez/bigrquerystorage), which
+bigrquery will use automatically when available. It uses the BigQuery
+Storage API, which gives higher fidelity data transfer and is 20-40x
+faster for downloading and 10-20x faster for uploading:
 
 ``` r
 install.packages("bigrquerystorage")
@@ -67,19 +71,20 @@ sql <- "SELECT year, month, day, weight_pounds FROM `publicdata.samples.natality
 
 tb <- bq_project_query(billing, sql)
 bq_table_download(tb, n_max = 10)
+#> Using `api = "arrow"`.
 #> # A tibble: 10 × 4
 #>     year month   day weight_pounds
 #>    <int> <int> <int>         <dbl>
-#>  1  1969     9     5          7.00
-#>  2  1969     6    16          8.06
-#>  3  1969    12    17          5.94
-#>  4  1969     9     1          7.44
-#>  5  1969     4    25          7.94
-#>  6  1969     3    13          7.31
-#>  7  1969     4    17          7.13
-#>  8  1969     7    19          7.00
-#>  9  1969    12    13          7.75
-#> 10  1969     7    22          6.38
+#>  1  1969     9    16          6.56
+#>  2  1969     8     2          7.44
+#>  3  1969     5    23          6.88
+#>  4  1969    12    25          6.94
+#>  5  1969    11    17          7.94
+#>  6  1969    11    20          8.06
+#>  7  1969    11    21          8.50
+#>  8  1969     1    10          7.13
+#>  9  1969     4     4          9.06
+#> 10  1969     1     1          8.00
 ```
 
 ### DBI
@@ -106,16 +111,16 @@ dbGetQuery(con, sql, n = 10)
 #> # A tibble: 10 × 4
 #>     year month   day weight_pounds
 #>    <int> <int> <int>         <dbl>
-#>  1  1969     9     5          7.00
-#>  2  1969     6    16          8.06
-#>  3  1969    12    17          5.94
-#>  4  1969     9     1          7.44
-#>  5  1969     4    25          7.94
-#>  6  1969     3    13          7.31
-#>  7  1969     4    17          7.13
-#>  8  1969     7    19          7.00
-#>  9  1969    12    13          7.75
-#> 10  1969     7    22          6.38
+#>  1  1969     9    16          6.56
+#>  2  1969     8     2          7.44
+#>  3  1969     5    23          6.88
+#>  4  1969    12    25          6.94
+#>  5  1969    11    17          7.94
+#>  6  1969    11    20          8.06
+#>  7  1969    11    21          8.50
+#>  8  1969     1    10          7.13
+#>  9  1969     4     4          9.06
+#> 10  1969     1     1          8.00
 ```
 
 ### dplyr
@@ -132,16 +137,16 @@ natality %>%
 #> # A tibble: 10 × 4
 #>     year month   day weight_pounds
 #>    <int> <int> <int>         <dbl>
-#>  1  2005     8    NA          7.81
-#>  2  2005    10    NA          7.10
-#>  3  2005    12    NA          7.31
-#>  4  2005     2    NA          3.75
-#>  5  2005     1    NA          7.35
-#>  6  2005    12    NA          3.19
-#>  7  2005     7    NA          7.87
-#>  8  2005     4    NA          8.31
-#>  9  2005     4    NA          7.56
-#> 10  2005    10    NA          7.19
+#>  1  2005     9    NA          8.60
+#>  2  2005     5    NA          7.06
+#>  3  2005     5    NA          6.84
+#>  4  2005     8    NA          6.88
+#>  5  2005    10    NA          8.19
+#>  6  2005    11    NA          6.38
+#>  7  2005     8    NA          7.90
+#>  8  2005    11    NA          8.31
+#>  9  2005     6    NA          6.42
+#> 10  2005    10    NA          6.69
 ```
 
 ## Important details
