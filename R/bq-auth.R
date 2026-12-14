@@ -19,6 +19,7 @@ gargle_lookup_table <- list(
 #' @eval gargle:::PREFIX_auth_description(gargle_lookup_table)
 #' @eval gargle:::PREFIX_auth_details(gargle_lookup_table)
 #' @eval gargle:::PREFIX_auth_params()
+#' @param token An existing OAuth token, as returned by [gargle::token_fetch()].
 #' @param scopes A character vector of scopes to request.
 #'   Pick from those listed at <https://developers.google.com/identity/protocols/oauth2/scopes>.
 #'
@@ -131,16 +132,19 @@ bq_deauth <- function() {
   invisible()
 }
 
-#' Produce configured token
+#' Get the current access token
 #'
-#' @eval gargle:::PREFIX_token_description(gargle_lookup_table)
-#' @eval gargle:::PREFIX_token_return()
+#' For use with [httr2::req_auth_bearer_token()]. Calls [bq_auth()] if needed
+#' and refreshes expired credentials when possible. Don't print or share
+#' the token: it grants access to your BigQuery projects.
+#'
+#' @returns A bearer token string, or `NULL` when using a BigQuery emulator.
 #'
 #' @family low-level API functions
 #' @export
 #' @examples
 #' \dontrun{
-#' bq_token()
+#' token <- bq_token()
 #' }
 bq_token <- function() {
   if (bq_using_emulator()) {
@@ -149,7 +153,25 @@ bq_token <- function() {
   if (!bq_has_token()) {
     bq_auth()
   }
-  httr::config(token = .auth$cred)
+  cred <- .auth$cred
+  # Cached tokens may have a lifetime but no record of when it began.
+  # Refresh those once rather than assuming the full lifetime is left.
+  expires_at <- cred$credentials$expires_at
+  if (is.null(expires_at) && !is.null(cred$credentials$expires_in)) {
+    expires_at <- 0
+  }
+  if (
+    !is.null(expires_at) &&
+      as.numeric(Sys.time()) + 5 >= expires_at &&
+      cred$can_refresh()
+  ) {
+    cred$refresh()
+    if (!is.null(cred$credentials$expires_in)) {
+      cred$credentials$expires_at <- as.numeric(Sys.time()) +
+        cred$credentials$expires_in
+    }
+  }
+  cred$credentials$access_token
 }
 
 #' Is there a token on hand?
@@ -229,7 +251,7 @@ bq_oauth_client <- function() {
 #' }
 bq_user <- function() {
   if (bq_has_token()) {
-    gargle::token_email(bq_token())
+    gargle::token_email(.auth$cred)
   } else {
     NULL
   }

@@ -1,3 +1,16 @@
+test_that("chunk requests use the emulator and non-scientific row indices", {
+  withr::local_envvar(
+    BIGQUERY_EMULATOR_HOST = "localhost:9050",
+    BIGRQUERY_API_KEY = NA
+  )
+  req <- bq_download_chunk("p.d.t", begin = 1e6, max_results = 1e5)
+  expect_equal(
+    httr2::req_get_url(req),
+    "http://localhost:9050/bigquery/v2/projects/p/datasets/d/tables/t/data/?startIndex=1000000&maxResults=100000"
+  )
+  expect_null(httr2::req_get_headers(req, "reveal")$Authorization)
+})
+
 test_that("same results regardless of page size", {
   skip_if_no_auth()
 

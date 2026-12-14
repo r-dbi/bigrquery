@@ -155,20 +155,6 @@ import(methods)
 import(rlang, except = unbox)
 importFrom(bit64,integer64)
 importFrom(gargle,token_fetch)
-importFrom(httr,
-  DELETE,
-  GET,
-  PATCH,
-  POST,
-  PUT,
-  add_headers,
-  config,
-  content,
-  headers,
-  http_status,
-  parse_media,
-  status_code
-)
 importFrom(jsonlite,unbox)
 importFrom(lifecycle,deprecated)
 importFrom(tibble,tibble)

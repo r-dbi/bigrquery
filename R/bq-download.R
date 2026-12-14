@@ -156,8 +156,6 @@ bq_table_download <-
       return(table_data)
     }
 
-    pool <- curl::new_pool()
-
     # get first chunk ----
     if (!quiet) {
       cli::cli_inform("Downloading first chunk of data.")
@@ -173,19 +171,14 @@ bq_table_download <-
       n_chunks = 1,
       start_index = start_index
     )
-    handle <- bq_download_chunk_handle(
+    path_first_chunk <- chunk_plan$dat$path[1]
+    defer(unlink(path_first_chunk))
+    bq_download_chunk(
       x,
       begin = chunk_plan$dat$chunk_begin[1],
       max_results = chunk_plan$dat$chunk_rows[1]
-    )
-    curl::multi_add(
-      handle,
-      done = bq_download_callback(chunk_plan$dat$path[1]),
-      pool = pool
-    )
-    curl::multi_run(pool = pool)
-    path_first_chunk <- chunk_plan$dat$path[1]
-    defer(unlink(path_first_chunk))
+    ) |>
+      bq_perform(path = path_first_chunk)
 
     chunk_data <- bq_parse_file(schema_path, path_first_chunk)
     n_got <- nrow(chunk_data)
@@ -229,28 +222,25 @@ bq_table_download <-
         "Downloading the remaining {big_mark(chunk_plan$n_max)} rows in {chunk_plan$n_chunks} \\
          chunks of (up to) {big_mark(chunk_plan$chunk_size)} rows."
       )
-      progress <- cli::cli_progress_bar(
-        format = "Downloading data {cli::pb_bar} {cli::pb_percent} ETA {cli::pb_eta}",
-        total = chunk_plan$n_chunks
-      )
-    } else {
-      progress <- NULL
     }
 
-    for (i in seq_len(chunk_plan$n_chunks)) {
-      handle <- bq_download_chunk_handle(
+    reqs <- lapply(seq_len(chunk_plan$n_chunks), function(i) {
+      bq_download_chunk(
         x,
         begin = chunk_plan$dat$chunk_begin[i],
         max_results = chunk_plan$dat$chunk_rows[i]
       )
-      curl::multi_add(
-        handle,
-        done = bq_download_callback(chunk_plan$dat$path[i], progress),
-        pool = pool
-      )
-    }
-    curl::multi_run(pool = pool)
+    })
     defer(unlink(chunk_plan$dat$path))
+    tryCatch(
+      httr2::req_perform_parallel(
+        reqs,
+        paths = chunk_plan$dat$path,
+        progress = !quiet,
+        max_active = max_connections
+      ),
+      httr2_http = function(err) bq_abort(err$resp)
+    )
 
     table_data <- bq_parse_files(
       schema_path,
@@ -401,7 +391,7 @@ set_chunk_plan <- function(n_max, chunk_size, n_chunks, start_index = 0) {
   )
 }
 
-bq_download_chunk_handle <- function(x, begin = 0L, max_results = 1e4) {
+bq_download_chunk <- function(x, begin = 0L, max_results = 1e4) {
   x <- as_bq_table(x)
   check_number_whole(begin, min = 0)
   check_number_whole(max_results, min = 1, allow_infinite = TRUE)
@@ -413,48 +403,8 @@ bq_download_chunk_handle <- function(x, begin = 0L, max_results = 1e4) {
     maxResults = format(max_results, scientific = FALSE)
   )
 
-  url <- paste0(
-    base_url(),
-    bq_path(x$project, dataset = x$dataset, table = x$table, data = "")
-  )
-  url <- httr::modify_url(url, query = prepare_bq_query(query))
-
-  if (!bq_using_emulator() && bq_has_token()) {
-    token <- .auth$get_cred()
-    signed <- token$sign("GET", url)
-    url <- signed$url
-    headers <- signed$headers
-  } else {
-    headers <- list()
-  }
-
-  h <- curl::new_handle(url = url)
-  curl::handle_setopt(h, useragent = bq_ua())
-  curl::handle_setheaders(h, .list = headers)
-
-  h
-}
-
-bq_download_callback <- function(path, progress = NULL, call = caller_env()) {
-  force(path)
-  force(progress)
-
-  function(result) {
-    if (!is.null(progress)) {
-      cli::cli_progress_update(id = progress)
-    }
-
-    bq_check_response(
-      status = result$status_code,
-      type = curl::parse_headers_list(result$headers)[["content-type"]],
-      content = result$content,
-      call = call
-    )
-
-    con <- file(path, open = "wb")
-    defer(close(con))
-    writeBin(result$content, con)
-  }
+  url <- bq_path(x$project, dataset = x$dataset, table = x$table, data = "")
+  bq_request(url, query)
 }
 
 # Helpers for testing -----------------------------------------------------
