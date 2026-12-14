@@ -55,6 +55,23 @@ test_that("median is correctly translated", {
   )
 })
 
+test_that("$ translates nested struct fields", {
+  con <- simulate_bigrquery()
+
+  expect_equal(
+    dbplyr::translate_sql(x$y, con = con),
+    dbplyr::sql("`x`.`y`")
+  )
+  expect_equal(
+    dbplyr::translate_sql(x$y$z, con = con),
+    dbplyr::sql("`x`.`y`.`z`")
+  )
+  expect_equal(
+    dbplyr::translate_sql(f(x)$y, con = con),
+    dbplyr::sql("f(`x`).`y`")
+  )
+})
+
 test_that("lubridate rounding functions translate to correct sql", {
   skip_if_not_installed("dbplyr")
   con <- simulate_bigrquery()
