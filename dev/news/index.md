@@ -2,6 +2,8 @@
 
 ## bigrquery (development version)
 
+## bigrquery 1.6.3
+
 ### Uploads and downloads
 
 - At startup, bigrquery now recommends installing or updating
