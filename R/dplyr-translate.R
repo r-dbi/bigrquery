@@ -18,6 +18,20 @@ sql_translation.BigQueryConnection <- function(x) {
       `%%` = sql_prefix("MOD"),
       "%||%" = sql_prefix("IFNULL"),
 
+      # BigQuery uses 0-based indexing for arrays, structs, and JSON
+      `[[` = function(x, i) {
+        i <- enexpr(i)
+        if (is.character(i)) {
+          i <- dbplyr::ident(i)
+          dbplyr::sql_glue("{x}.{i}")
+        } else if (is.numeric(i)) {
+          i <- as.integer(i) - 1L
+          dbplyr::sql_glue("{x}[{i}]")
+        } else {
+          cli::cli_abort("Can only index with strings and numbers")
+        }
+      },
+
       # Coercion
       as.integer = function(x) dbplyr::build_sql("SAFE_CAST(", x, " AS INT64)"),
       as.logical = function(x) {

@@ -72,6 +72,53 @@ test_that("$ translates nested struct fields", {
   )
 })
 
+test_that("[[ translates numeric indices to 0-based indexing", {
+  skip_if_not_installed("dbplyr")
+  con <- simulate_bigrquery()
+
+  expect_equal(
+    dbplyr::translate_sql(x[[1]], con = con),
+    dbplyr::sql("`x`[0]")
+  )
+  expect_equal(
+    dbplyr::translate_sql(x[[1L]], con = con),
+    dbplyr::sql("`x`[0]")
+  )
+  expect_equal(
+    dbplyr::translate_sql(x[[2]], con = con),
+    dbplyr::sql("`x`[1]")
+  )
+  expect_equal(
+    dbplyr::translate_sql(x[["y"]], con = con),
+    dbplyr::sql("`x`.`y`")
+  )
+  expect_equal(
+    dbplyr::translate_sql(x[["y"]][[1]], con = con),
+    dbplyr::sql("`x`.`y`[0]")
+  )
+  expect_equal(
+    dbplyr::translate_sql(x$y[[1]]$z, con = con),
+    dbplyr::sql("`x`.`y`[0].`z`")
+  )
+  expect_equal(
+    dbplyr::translate_sql(x[[1]][[2]], con = con),
+    dbplyr::sql("`x`[0][1]")
+  )
+  expect_equal(
+    dbplyr::translate_sql(f(x)[[1]], con = con),
+    dbplyr::sql("f(`x`)[0]")
+  )
+
+  expect_snapshot(
+    dbplyr::translate_sql(x[[y]], con = con),
+    error = TRUE
+  )
+  expect_snapshot(
+    dbplyr::translate_sql(x[[TRUE]], con = con),
+    error = TRUE
+  )
+})
+
 test_that("lubridate rounding functions translate to correct sql", {
   skip_if_not_installed("dbplyr")
   con <- simulate_bigrquery()
