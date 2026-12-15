@@ -1,5 +1,83 @@
 # Changelog
 
+## bigrquery 1.6.3
+
+### Uploads and downloads
+
+- At startup, bigrquery now recommends installing or updating
+  bigrquerystorage if you don’t have version 1.3.0 or later
+  ([\#695](https://github.com/r-dbi/bigrquery/issues/695)).
+- `bq_perform_upload(api = "json")` and friends now default to
+  `json_digits = NA`, which formats doubles with 15 significant digits.
+  This avoids floating-point artifacts, so you can once again upload
+  values like `1.06` to `NUMERIC` columns. Use `json_digits = 22` if you
+  need every double to round-trip exactly
+  ([\#692](https://github.com/r-dbi/bigrquery/issues/692)).
+- [`bq_table_download()`](https://bigrquery.r-dbi.org/reference/bq_table_download.md)
+  now preserves column types when the result has zero rows
+  ([\#615](https://github.com/r-dbi/bigrquery/issues/615)).
+- [`bq_table_download()`](https://bigrquery.r-dbi.org/reference/bq_table_download.md),
+  [`bq_table_upload()`](https://bigrquery.r-dbi.org/reference/api-table.md),
+  and [`collect()`](https://dplyr.tidyverse.org/reference/compute.html)
+  now report which API they use by default. Set `api` explicitly to
+  silence the message.
+- [`bq_table_upload()`](https://bigrquery.r-dbi.org/reference/api-table.md),
+  [`copy_to()`](https://dplyr.tidyverse.org/reference/copy_to.html), and
+  [`dbWriteTable()`](https://dbi.r-dbi.org/reference/dbWriteTable.html)
+  now use the BigQuery Storage Write API by default if you have
+  bigrquerystorage 1.3.0 or later installed. This makes uploads much
+  faster and preserves data more faithfully. Set `api = "arrow"` to
+  select this API explicitly or `api = "json"` to retain the previous
+  behavior ([@meztez](https://github.com/meztez),
+  [\#695](https://github.com/r-dbi/bigrquery/issues/695)).
+- [`bq_table_upload()`](https://bigrquery.r-dbi.org/reference/api-table.md)
+  and
+  [`dbWriteTable()`](https://dbi.r-dbi.org/reference/dbWriteTable.html)
+  now preserve the data frame’s column types and order when creating
+  tables. Previously, BigQuery’s schema autodetection converted
+  whole-number doubles to integers and could reorder columns
+  ([\#624](https://github.com/r-dbi/bigrquery/issues/624)).
+- [`bq_test_init()`](https://bigrquery.r-dbi.org/reference/bq_test_project.md)
+  gains an `api` argument to select the upload API.
+
+### dbplyr
+
+- dbplyr now translates
+  [`difftime()`](https://rdrr.io/r/base/difftime.html) and the clock
+  functions `add_days()`, `add_years()`, `date_build()`,
+  `date_count_between()`, `get_year()`, `get_month()`, and `get_day()`
+  ([@IoannaNika](https://github.com/IoannaNika)).
+- dbplyr now translates lubridate’s `floor_date()`, `ceiling_date()`,
+  and `round_date()` for `DATE`, `DATETIME`, and `TIMESTAMP` columns
+  ([\#536](https://github.com/r-dbi/bigrquery/issues/536)).
+- [`collect()`](https://dplyr.tidyverse.org/reference/compute.html) now
+  suggests using `tbl(con, I("project.dataset.table"))` when
+  `tbl(con, "project.dataset.table")` treats the full table path as a
+  single identifier
+  ([\#656](https://github.com/r-dbi/bigrquery/issues/656)).
+
+### DBI
+
+- [`dbGetQuery()`](https://dbi.r-dbi.org/reference/dbGetQuery.html) and
+  [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.html) now return
+  results instead of zero rows for multi-statement scripts, such as
+  queries that use `DECLARE`
+  ([\#635](https://github.com/r-dbi/bigrquery/issues/635)).
+- [`dbReadTable()`](https://dbi.r-dbi.org/reference/dbReadTable.html)
+  now returns all rows instead of zero rows when reading a view
+  ([\#633](https://github.com/r-dbi/bigrquery/issues/633)).
+
+### Other changes
+
+- You can now override the BigQuery API host by setting the
+  `BIGQUERY_EMULATOR_HOST` environment variable, as in other BigQuery
+  SDKs. When you set this variable, bigrquery no longer requires
+  authentication, making it easier to use local emulators and proxies
+  ([\#648](https://github.com/r-dbi/bigrquery/issues/648)).
+- nanoparquet is now a suggested dependency because it’s only needed for
+  `bq_perform_upload(source_format = "PARQUET")`
+  ([\#690](https://github.com/r-dbi/bigrquery/issues/690)).
+
 ## bigrquery 1.6.2
 
 CRAN release: 2026-05-12

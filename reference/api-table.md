@@ -28,14 +28,17 @@ bq_table_upload(
   x,
   values,
   ...,
+  api = c("json", "arrow"),
   quiet = getOption("bigrquery.quiet", NA),
-  json_digits = NULL
+  json_digits = NA
 )
 
 bq_table_save(
   x,
   destination_uris,
   ...,
+  destination_format = "NEWLINE_DELIMITED_JSON",
+  compression = "NONE",
   quiet = getOption("bigrquery.quiet", NA)
 )
 
@@ -75,9 +78,28 @@ bq_table_patch(x, fields)
 
   Data frame of values to insert.
 
+- api:
+
+  Which API to use? `"json"` uploads using a BigQuery load job
+  ([`bq_perform_upload()`](https://bigrquery.r-dbi.org/reference/api-perform.md)),
+  while `"arrow"` streams data via the BigQuery Storage Write API
+  ([`bigrquerystorage::bqs_table_upload()`](https://rdrr.io/pkg/bigrquerystorage/man/bqs_table_upload.html)).
+  If bigrquerystorage is installed, `api = "arrow"` is used by default.
+
 - json_digits:
 
-  Species the number of digits for formatting numeric values.
+  Controls how doubles are formatted when uploading as JSON. Passed on
+  to the `digits` argument of
+  [`jsonlite::toJSON()`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html):
+
+  - `NA` (the default) uses 15 significant digits. This is the maximum
+    number of digits that a double can reliably represent, and avoids
+    floating point artefacts (e.g. `1.06` becoming `1.0600000000000001`)
+    that `NUMERIC` columns reject.
+
+  - A whole number uses at most that many digits after the decimal
+    point. Use `22` to preserve every bit of a double, but note that the
+    extra digits may cause uploads to `NUMERIC` columns to fail.
 
 - destination_uris:
 
@@ -86,6 +108,31 @@ bq_table_patch(x, fields)
   per file. Use a wild card URI (e.g.
   `gs://[YOUR_BUCKET]/file-name-*.json`) to automatically create any
   number of files.
+
+- destination_format:
+
+  The exported file format:
+
+  - For CSV files, specify "CSV" (Nested and repeated data is not
+    supported).
+
+  - For newline-delimited JSON, specify "NEWLINE_DELIMITED_JSON".
+
+  - For Avro, specify "AVRO".
+
+  - For parquet, specify "PARQUET".
+
+- compression:
+
+  The compression type to use for exported files:
+
+  - For CSV files: "GZIP" or "NONE".
+
+  - For newline-delimited JSON: "GZIP" or "NONE".
+
+  - For Avro: "DEFLATE", "SNAPPY" or "NONE".
+
+  - For parquet: "SNAPPY", "GZIP", "ZSTD" or "NONE".
 
 - source_uris:
 
