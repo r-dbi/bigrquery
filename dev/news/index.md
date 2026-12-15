@@ -2,30 +2,15 @@
 
 ## bigrquery (development version)
 
-- bigrquery now displays a startup message recommending that you install
-  (or update) bigrquerystorage if it is not available
+### Uploads and downloads
+
+- At startup, bigrquery now recommends installing or updating
+  bigrquerystorage if you don’t have version 1.3.0 or later
   ([\#695](https://github.com/r-dbi/bigrquery/issues/695)).
-- The BigQuery API host can now be overridden with the
-  `BIGQUERY_EMULATOR_HOST` env var, matching other BigQuery SDKs. This
-  is useful for local emulators and proxies; when it is set, bigrquery
-  no longer requires authentication
-  ([\#648](https://github.com/r-dbi/bigrquery/issues/648)).
-- dbplyr translations now support the clock functions `add_days()`,
-  `add_years()`, `date_build()`, `date_count_between()`, `get_year()`,
-  `get_month()`, and `get_day()`, as well as
-  [`difftime()`](https://rdrr.io/r/base/difftime.html)
-  ([@IoannaNika](https://github.com/IoannaNika)).
-- dbplyr translations now support lubridate’s `floor_date()`,
-  `ceiling_date()`, and `round_date()` for `DATE`, `DATETIME`, and
-  `TIMESTAMP` columns
-  ([\#536](https://github.com/r-dbi/bigrquery/issues/536)).
-- nanoparquet is now a suggested dependency, since it’s only needed for
-  `bq_perform_upload(source_format = "PARQUET")`
-  ([\#690](https://github.com/r-dbi/bigrquery/issues/690)).
 - `bq_perform_upload(api = "json")` and friends now default to
   `json_digits = NA`, which formats doubles with 15 significant digits.
-  This avoids floating point artifacts, so values like `1.06` can once
-  again be uploaded to `NUMERIC` columns. Use `json_digits = 22` if you
+  This avoids floating-point artifacts, so you can once again upload
+  values like `1.06` to `NUMERIC` columns. Use `json_digits = 22` if you
   need every double to round-trip exactly
   ([\#692](https://github.com/r-dbi/bigrquery/issues/692)).
 - [`bq_table_download()`](https://bigrquery.r-dbi.org/dev/reference/bq_table_download.md)
@@ -34,40 +19,64 @@
 - [`bq_table_download()`](https://bigrquery.r-dbi.org/dev/reference/bq_table_download.md),
   [`bq_table_upload()`](https://bigrquery.r-dbi.org/dev/reference/api-table.md),
   and [`collect()`](https://dplyr.tidyverse.org/reference/compute.html)
-  now report which API they select by default. Specify `api` explicitly
-  to silence the message.
-- [`bq_table_upload()`](https://bigrquery.r-dbi.org/dev/reference/api-table.md)
-  (and hence
-  [`copy_to()`](https://dplyr.tidyverse.org/reference/copy_to.html) and
-  [`dbWriteTable()`](https://dbi.r-dbi.org/reference/dbWriteTable.html))
-  now uses bigrquerystorage if version 1.3.0 or later is installed. This
-  uses the BigQuery Storage Write API for much faster, higher-fidelity
-  uploads. You can explicitly select this API with `api = "arrow"`, or
-  use `api = "json"` to retain the previous behavior
-  ([@meztez](https://github.com/meztez),
+  now report which API they use by default. Set `api` explicitly to
+  silence the message.
+- [`bq_table_upload()`](https://bigrquery.r-dbi.org/dev/reference/api-table.md),
+  [`copy_to()`](https://dplyr.tidyverse.org/reference/copy_to.html), and
+  [`dbWriteTable()`](https://dbi.r-dbi.org/reference/dbWriteTable.html)
+  now use the BigQuery Storage Write API by default if you have
+  bigrquerystorage 1.3.0 or later installed. This makes uploads much
+  faster and preserves data more faithfully. Set `api = "arrow"` to
+  select this API explicitly or `api = "json"` to retain the previous
+  behavior ([@meztez](https://github.com/meztez),
   [\#695](https://github.com/r-dbi/bigrquery/issues/695)).
 - [`bq_table_upload()`](https://bigrquery.r-dbi.org/dev/reference/api-table.md)
   and
   [`dbWriteTable()`](https://dbi.r-dbi.org/reference/dbWriteTable.html)
-  now create new tables using the column types and order of the data
-  frame, rather than relying on BigQuery’s schema autodetection, which
-  turned whole-number doubles into integers and could reorder columns
+  now preserve the data frame’s column types and order when creating
+  tables. Previously, BigQuery’s schema autodetection converted
+  whole-number doubles to integers and could reorder columns
   ([\#624](https://github.com/r-dbi/bigrquery/issues/624)).
 - [`bq_test_init()`](https://bigrquery.r-dbi.org/dev/reference/bq_test_project.md)
   gains an `api` argument to select the upload API.
+
+### dbplyr
+
+- dbplyr now translates
+  [`difftime()`](https://rdrr.io/r/base/difftime.html) and the clock
+  functions `add_days()`, `add_years()`, `date_build()`,
+  `date_count_between()`, `get_year()`, `get_month()`, and `get_day()`
+  ([@IoannaNika](https://github.com/IoannaNika)).
+- dbplyr now translates lubridate’s `floor_date()`, `ceiling_date()`,
+  and `round_date()` for `DATE`, `DATETIME`, and `TIMESTAMP` columns
+  ([\#536](https://github.com/r-dbi/bigrquery/issues/536)).
 - [`collect()`](https://dplyr.tidyverse.org/reference/compute.html) now
-  gives a more informative error when a table name like
-  `tbl(con, "project.dataset.table")` is treated as a single identifier,
-  suggesting [`I()`](https://rdrr.io/r/base/AsIs.html) instead
+  suggests using `tbl(con, I("project.dataset.table"))` when
+  `tbl(con, "project.dataset.table")` treats the full table path as a
+  single identifier
   ([\#656](https://github.com/r-dbi/bigrquery/issues/656)).
+
+### DBI
+
 - [`dbGetQuery()`](https://dbi.r-dbi.org/reference/dbGetQuery.html) and
   [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.html) now return
-  results from multi-statement scripts (e.g. queries that use
-  `DECLARE`), rather than zero rows
+  results instead of zero rows for multi-statement scripts, such as
+  queries that use `DECLARE`
   ([\#635](https://github.com/r-dbi/bigrquery/issues/635)).
 - [`dbReadTable()`](https://dbi.r-dbi.org/reference/dbReadTable.html)
-  now returns all rows when reading a view, rather than 0 rows
+  now returns all rows instead of zero rows when reading a view
   ([\#633](https://github.com/r-dbi/bigrquery/issues/633)).
+
+### Other changes
+
+- You can now override the BigQuery API host by setting the
+  `BIGQUERY_EMULATOR_HOST` environment variable, as in other BigQuery
+  SDKs. When you set this variable, bigrquery no longer requires
+  authentication, making it easier to use local emulators and proxies
+  ([\#648](https://github.com/r-dbi/bigrquery/issues/648)).
+- nanoparquet is now a suggested dependency because it’s only needed for
+  `bq_perform_upload(source_format = "PARQUET")`
+  ([\#690](https://github.com/r-dbi/bigrquery/issues/690)).
 
 ## bigrquery 1.6.2
 

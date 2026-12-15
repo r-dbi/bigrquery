@@ -82,7 +82,7 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"r-dbi/bigrquery"</span><span class="op">)</span></span></code></pre></div>
-<p>We also recommend installing <a href="https://github.com/meztez/bigrquerystorage" class="external-link">bigrquerystorage</a>, which bigrquery will use automatically when available. It uses the BigQuery Storage API, which gives higher fidelity data transfer and is 20-40x faster for downloading and 10-20x faster for uploading:</p>
+<p>We strongly recommend also installing <a href="https://github.com/meztez/bigrquerystorage" class="external-link">bigrquerystorage</a>, which bigrquery will use automatically when available. It uses the BigQuery Storage API, which gives higher fidelity data transfer and is 20-40x faster for downloading and 10-20x faster for uploading:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"bigrquerystorage"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -99,19 +99,20 @@
 <span></span>
 <span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bq_query.html">bq_project_query</a></span><span class="op">(</span><span class="va">billing</span>, <span class="va">sql</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/bq_table_download.html">bq_table_download</a></span><span class="op">(</span><span class="va">tb</span>, n_max <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Using `api = "arrow"`.</span></span>
 <span><span class="co">#&gt; # A tibble: 10 × 4</span></span>
 <span><span class="co">#&gt;     year month   day weight_pounds</span></span>
 <span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;         &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1  1969     9     5          7.00</span></span>
-<span><span class="co">#&gt;  2  1969     6    16          8.06</span></span>
-<span><span class="co">#&gt;  3  1969    12    17          5.94</span></span>
-<span><span class="co">#&gt;  4  1969     9     1          7.44</span></span>
-<span><span class="co">#&gt;  5  1969     4    25          7.94</span></span>
-<span><span class="co">#&gt;  6  1969     3    13          7.31</span></span>
-<span><span class="co">#&gt;  7  1969     4    17          7.13</span></span>
-<span><span class="co">#&gt;  8  1969     7    19          7.00</span></span>
-<span><span class="co">#&gt;  9  1969    12    13          7.75</span></span>
-<span><span class="co">#&gt; 10  1969     7    22          6.38</span></span></code></pre></div>
+<span><span class="co">#&gt;  1  1969     9    16          6.56</span></span>
+<span><span class="co">#&gt;  2  1969     8     2          7.44</span></span>
+<span><span class="co">#&gt;  3  1969     5    23          6.88</span></span>
+<span><span class="co">#&gt;  4  1969    12    25          6.94</span></span>
+<span><span class="co">#&gt;  5  1969    11    17          7.94</span></span>
+<span><span class="co">#&gt;  6  1969    11    20          8.06</span></span>
+<span><span class="co">#&gt;  7  1969    11    21          8.50</span></span>
+<span><span class="co">#&gt;  8  1969     1    10          7.13</span></span>
+<span><span class="co">#&gt;  9  1969     4     4          9.06</span></span>
+<span><span class="co">#&gt; 10  1969     1     1          8.00</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="dbi">DBI<a class="anchor" aria-label="anchor" href="#dbi"></a>
@@ -138,16 +139,16 @@
 <span><span class="co">#&gt; # A tibble: 10 × 4</span></span>
 <span><span class="co">#&gt;     year month   day weight_pounds</span></span>
 <span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;         &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1  1969     9     5          7.00</span></span>
-<span><span class="co">#&gt;  2  1969     6    16          8.06</span></span>
-<span><span class="co">#&gt;  3  1969    12    17          5.94</span></span>
-<span><span class="co">#&gt;  4  1969     9     1          7.44</span></span>
-<span><span class="co">#&gt;  5  1969     4    25          7.94</span></span>
-<span><span class="co">#&gt;  6  1969     3    13          7.31</span></span>
-<span><span class="co">#&gt;  7  1969     4    17          7.13</span></span>
-<span><span class="co">#&gt;  8  1969     7    19          7.00</span></span>
-<span><span class="co">#&gt;  9  1969    12    13          7.75</span></span>
-<span><span class="co">#&gt; 10  1969     7    22          6.38</span></span></code></pre></div>
+<span><span class="co">#&gt;  1  1969     9    16          6.56</span></span>
+<span><span class="co">#&gt;  2  1969     8     2          7.44</span></span>
+<span><span class="co">#&gt;  3  1969     5    23          6.88</span></span>
+<span><span class="co">#&gt;  4  1969    12    25          6.94</span></span>
+<span><span class="co">#&gt;  5  1969    11    17          7.94</span></span>
+<span><span class="co">#&gt;  6  1969    11    20          8.06</span></span>
+<span><span class="co">#&gt;  7  1969    11    21          8.50</span></span>
+<span><span class="co">#&gt;  8  1969     1    10          7.13</span></span>
+<span><span class="co">#&gt;  9  1969     4     4          9.06</span></span>
+<span><span class="co">#&gt; 10  1969     1     1          8.00</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="dplyr">dplyr<a class="anchor" aria-label="anchor" href="#dplyr"></a>
@@ -164,16 +165,16 @@
 <span><span class="co">#&gt; # A tibble: 10 × 4</span></span>
 <span><span class="co">#&gt;     year month   day weight_pounds</span></span>
 <span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;         &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1  2005     8    NA          7.81</span></span>
-<span><span class="co">#&gt;  2  2005    10    NA          7.10</span></span>
-<span><span class="co">#&gt;  3  2005    12    NA          7.31</span></span>
-<span><span class="co">#&gt;  4  2005     2    NA          3.75</span></span>
-<span><span class="co">#&gt;  5  2005     1    NA          7.35</span></span>
-<span><span class="co">#&gt;  6  2005    12    NA          3.19</span></span>
-<span><span class="co">#&gt;  7  2005     7    NA          7.87</span></span>
-<span><span class="co">#&gt;  8  2005     4    NA          8.31</span></span>
-<span><span class="co">#&gt;  9  2005     4    NA          7.56</span></span>
-<span><span class="co">#&gt; 10  2005    10    NA          7.19</span></span></code></pre></div>
+<span><span class="co">#&gt;  1  2005     9    NA          8.60</span></span>
+<span><span class="co">#&gt;  2  2005     5    NA          7.06</span></span>
+<span><span class="co">#&gt;  3  2005     5    NA          6.84</span></span>
+<span><span class="co">#&gt;  4  2005     8    NA          6.88</span></span>
+<span><span class="co">#&gt;  5  2005    10    NA          8.19</span></span>
+<span><span class="co">#&gt;  6  2005    11    NA          6.38</span></span>
+<span><span class="co">#&gt;  7  2005     8    NA          7.90</span></span>
+<span><span class="co">#&gt;  8  2005    11    NA          8.31</span></span>
+<span><span class="co">#&gt;  9  2005     6    NA          6.42</span></span>
+<span><span class="co">#&gt; 10  2005    10    NA          6.69</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
