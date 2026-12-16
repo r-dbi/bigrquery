@@ -2,7 +2,14 @@
 
 ## bigrquery (development version)
 
+- dbplyr now translates numeric `[[` indexing to BigQuery’s 0-based
+  indexing, so `x[[1]]` translates to `x[0]` rather than `x[1]`
+  ([@MichaelChirico](https://github.com/MichaelChirico),
+  [\#714](https://github.com/r-dbi/bigrquery/issues/714)).
+
 ## bigrquery 1.6.3
+
+CRAN release: 2026-12-15
 
 ### Uploads and downloads
 
