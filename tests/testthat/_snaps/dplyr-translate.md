@@ -9,6 +9,22 @@
     Output
       <SQL> REGEXP_REPLACE(`x`, 'a.c', '')
 
+# [[ translates numeric indices to 0-based indexing
+
+    Code
+      dbplyr::translate_sql(x[[y]], con = con)
+    Condition
+      Error in `x[[y]]`:
+      ! Can only index with strings and numbers
+
+---
+
+    Code
+      dbplyr::translate_sql(x[[TRUE]], con = con)
+    Condition
+      Error in `x[[TRUE]]`:
+      ! Can only index with strings and numbers
+
 # lubridate rounding functions translate to correct sql
 
     Code
