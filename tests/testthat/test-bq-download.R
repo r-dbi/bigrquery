@@ -76,6 +76,7 @@ test_that("errors when table is known to be incomplete", {
 # api = "arrow" ----------------------------------------------------------------
 
 test_that("check_api respects inputs", {
+  skip_if_not_installed("bigrquerystorage")
   expect_equal(check_api("arrow"), "arrow")
   expect_equal(check_api("json"), "json")
 })
@@ -89,6 +90,7 @@ test_that("uses arrow api if bigrquerystorage installed", {
 })
 
 test_that("explicit api selection is silent", {
+  skip_if_not_installed("bigrquerystorage")
   local_mocked_bindings(is_installed = function(...) TRUE)
   expect_silent(check_api("arrow"))
   expect_silent(check_api("json"))
