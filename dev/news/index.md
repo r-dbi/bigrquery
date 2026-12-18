@@ -5,7 +5,6 @@
 - Tests that require the bigrquerystorage package are now skipped when
   it isn’t installed, fixing CRAN check failures on machines without
   suggested packages.
-
 - dbplyr now translates numeric `[[` indexing to BigQuery’s 0-based
   indexing, so `x[[1]]` translates to `x[0]` rather than `x[1]`
   ([@MichaelChirico](https://github.com/MichaelChirico),
